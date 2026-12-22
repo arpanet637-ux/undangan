@@ -251,7 +251,7 @@ export function AdminGuests({ adminCode }: { adminCode: string }) {
           { label: 'Total', value: stats.total, color: 'text-white' },
           { label: 'Hadir', value: stats.attending, color: 'text-green-400' },
           { label: 'Tidak Hadir', value: stats.notAttending, color: 'text-red-400' },
-          { label: 'Belum RSVP', value: stats.pending, color: 'text-yellow-400' },
+          { label: 'Blm konfirmasi', value: stats.pending, color: 'text-yellow-400' },
         ].map(s => (
           <div key={s.label} className="border border-white/10 p-4 text-center">
             <p className={`text-2xl font-semibold ${s.color}`}>{s.value}</p>
@@ -367,7 +367,7 @@ export function AdminGuests({ adminCode }: { adminCode: string }) {
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-xs text-white/30">
-                        <Clock className="w-3 h-3" />Belum
+                        <Clock className="w-3 h-3" />Blm konfirmasi
                       </span>
                     )}
                   </td>
