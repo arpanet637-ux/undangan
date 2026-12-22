@@ -41,33 +41,27 @@ interface Props {
   data: WeddingData
   slug: string
   guestCode?: string
+  guestName?: string
   musicPlaying: boolean
   onToggleMusic: () => void
-  youtubeVideoId: string | null
-  showYoutubePlayer: boolean
-  iframeRef: React.RefObject<HTMLIFrameElement | null>
 }
 
 export function TemplateA({
   data,
   slug,
   guestCode,
+  guestName,
   musicPlaying,
   onToggleMusic,
-  youtubeVideoId,
-  showYoutubePlayer,
-  iframeRef,
 }: Props) {
   return (
     <TemplateAWrapper
       data={data}
       slug={slug}
       guestCode={guestCode}
+      guestName={guestName}
       musicPlaying={musicPlaying}
       onToggleMusic={onToggleMusic}
-      youtubeVideoId={youtubeVideoId}
-      showYoutubePlayer={showYoutubePlayer}
-      iframeRef={iframeRef}
     />
   )
 }

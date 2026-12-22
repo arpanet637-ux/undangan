@@ -12,26 +12,28 @@ interface Wish {
 
 interface Props {
   slug: string
+  guestCode?: string
+  guestName?: string
   wishes: Wish[]
 }
 
-export function TemplateCWishes({ slug, wishes: initialWishes }: Props) {
+export function TemplateCWishes({ slug, guestCode, guestName, wishes: initialWishes }: Props) {
   const [wishes, setWishes] = useState(initialWishes)
-  const [name, setName] = useState('')
+  const [name, setName] = useState(guestName || '')
   const [message, setMessage] = useState('')
-  const [attendance, setAttendance] = useState('hadir')
+  const [attendance, setAttendance] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (event.nativeEvent instanceof KeyboardEvent && event.nativeEvent.isComposing) return
-    if (!name.trim() || !message.trim()) return
+    if (!name.trim() || !message.trim() || !attendance) return
     setSubmitting(true)
     const response = await fetch(`/api/w/${slug}/wishes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ guestName: name.trim(), message: message.trim(), attendance }),
+      body: JSON.stringify({ guestName: name.trim(), message: message.trim(), attendance, guestCode }),
     })
     if (response.ok) {
       const wish = await response.json() as Wish
@@ -54,12 +56,13 @@ export function TemplateCWishes({ slug, wishes: initialWishes }: Props) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <input value={name} onChange={(event) => setName(event.target.value)} required placeholder="Nama" aria-label="Nama" className="w-full rounded-xl border border-white bg-white/10 px-5 py-3 text-base text-white outline-none placeholder:text-white/75 focus:bg-white/15" />
           <textarea value={message} onChange={(event) => setMessage(event.target.value)} required placeholder="Ucapan" aria-label="Ucapan" rows={3} className="w-full resize-none rounded-xl border border-white bg-white/10 px-5 py-3 text-base text-white outline-none placeholder:text-white/75 focus:bg-white/15" />
-          <select value={attendance} onChange={(event) => setAttendance(event.target.value)} aria-label="Konfirmasi Kehadiran" className="w-full rounded-xl border border-white bg-white/10 px-5 py-3 text-base text-white outline-none">
+          <select value={attendance} onChange={(event) => setAttendance(event.target.value)} required aria-label="Konfirmasi Kehadiran" className="w-full rounded-xl border border-white bg-white/10 px-5 py-3 text-base text-white outline-none">
+            <option value="" className="text-foreground">Pilih konfirmasi kehadiran</option>
             <option value="hadir" className="text-foreground">Hadir</option>
             <option value="tidak_hadir" className="text-foreground">Tidak hadir</option>
             <option value="ragu" className="text-foreground">Masih ragu</option>
           </select>
-          <button type="submit" disabled={submitting} className="rounded-md bg-white px-8 py-3 text-base font-medium text-black transition hover:bg-white/85 disabled:opacity-50">{submitting ? 'Mengirim...' : submitted ? 'Terkirim' : 'Send'}</button>
+          <button type="submit" disabled={submitting || !attendance} className="rounded-md bg-white px-8 py-3 text-base font-medium text-black transition hover:bg-white/85 disabled:opacity-50">{submitting ? 'Mengirim...' : submitted ? 'Terkirim' : 'Send'}</button>
         </form>
         <div className="mt-10">
           {wishes.map((wish) => (

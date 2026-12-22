@@ -17,15 +17,17 @@ interface WeddingData {
 
 interface Props {
   slug: string
+  guestCode?: string
+  guestName?: string
   data: WeddingData & { gallery?: Array<{ photoUrl: string }> }
   gallery?: string[]
 }
 
-export function WishesSection({ slug, data, gallery }: Props) {
+export function WishesSection({ slug, guestCode, guestName, data, gallery }: Props) {
   const [wishes, setWishes] = useState<Wish[]>(data.wishes)
-  const [name, setName] = useState('')
+  const [name, setName] = useState(guestName || '')
   const [message, setMessage] = useState('')
-  const [attendance, setAttendance] = useState('hadir')
+  const [attendance, setAttendance] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -33,13 +35,13 @@ export function WishesSection({ slug, data, gallery }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (e.nativeEvent instanceof KeyboardEvent && e.nativeEvent.isComposing) return
-    if (!name.trim() || !message.trim()) return
+    if (!name.trim() || !message.trim() || !attendance) return
     setSubmitting(true)
 
     const res = await fetch(`/api/w/${slug}/wishes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ guestName: name, message, attendance }),
+      body: JSON.stringify({ guestName: name, message, attendance, guestCode }),
     })
 
     if (res.ok) {
@@ -124,6 +126,20 @@ export function WishesSection({ slug, data, gallery }: Props) {
                 }}
               />
             </div>
+            <label className="sr-only" htmlFor="attendance-confirmation">Konfirmasi kehadiran</label>
+            <select
+              id="attendance-confirmation"
+              value={attendance}
+              onChange={event => setAttendance(event.target.value)}
+              required
+              className="w-full border-b bg-transparent px-0 py-3 text-white outline-none"
+              style={{ borderColor: 'rgba(255,255,255,0.2)', fontFamily: "'Jost', sans-serif" }}
+            >
+              <option value="" className="text-black">Pilih konfirmasi kehadiran</option>
+              <option value="hadir" className="text-black">Hadir</option>
+              <option value="tidak_hadir" className="text-black">Tidak hadir</option>
+              <option value="ragu" className="text-black">Masih ragu</option>
+            </select>
             <div className="flex items-center justify-between pt-2">
               {submitted && (
                 <span className="text-white/60 text-sm" style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300 }}>
@@ -132,7 +148,7 @@ export function WishesSection({ slug, data, gallery }: Props) {
               )}
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !attendance}
                 className="ml-auto flex items-center gap-2 text-white/80 hover:text-white transition-colors group"
                 style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: '0.75rem', letterSpacing: '0.2em', background: 'none', border: 'none', opacity: submitting ? 0.5 : 1 }}
               >
