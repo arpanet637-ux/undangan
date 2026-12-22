@@ -33,6 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ adm
     address: body.address || null,
     invitationCode,
     totalInvitation: body.total_invitation || 1,
+    isAttended: null,
   }).returning()
 
   return NextResponse.json(newGuest)

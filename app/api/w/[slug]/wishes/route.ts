@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { weddings, wishes } from '@/lib/db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { guests, weddings, wishes } from '@/lib/db/schema'
+import { and, eq, desc, ilike } from 'drizzle-orm'
 
 async function getWedding(slug: string) {
   const [wedding] = await db.select().from(weddings).where(eq(weddings.slug, slug)).limit(1)
@@ -23,15 +23,42 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   if (!wedding) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const body = await req.json()
-  const { guestName, message, attendance } = body
-  if (!guestName || !message) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  const { guestName, message, attendance, guestCode } = body
+  const allowedAttendance = ['hadir', 'tidak_hadir', 'ragu']
+  if (typeof guestName !== 'string' || !guestName.trim() || typeof message !== 'string' || !message.trim()) {
+    return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  }
+  if (guestCode && (typeof guestCode !== 'string' || guestCode.length > 160)) {
+    return NextResponse.json({ error: 'Invalid guest code' }, { status: 400 })
+  }
+  if (guestCode && !allowedAttendance.includes(attendance)) {
+    return NextResponse.json({ error: 'Attendance confirmation is required' }, { status: 400 })
+  }
+  if (attendance != null && !allowedAttendance.includes(attendance)) {
+    return NextResponse.json({ error: 'Invalid attendance' }, { status: 400 })
+  }
 
-  const [newWish] = await db.insert(wishes).values({
-    weddingId: wedding.id,
-    guestName,
-    message,
-    attendance: attendance || 'hadir',
-  }).returning()
+  const response = await db.transaction(async (tx) => {
+    if (guestCode) {
+      const [guest] = await tx.select({ id: guests.id }).from(guests)
+        .where(and(eq(guests.weddingId, wedding.id), ilike(guests.invitationCode, guestCode)))
+        .limit(1)
+      if (!guest) return null
 
-  return NextResponse.json(newWish)
+      await tx.update(guests).set({
+        isAttended: attendance === 'hadir' ? 1 : attendance === 'tidak_hadir' ? 0 : null,
+      }).where(and(eq(guests.id, guest.id), eq(guests.weddingId, wedding.id)))
+    }
+
+    const [newWish] = await tx.insert(wishes).values({
+      weddingId: wedding.id,
+      guestName: guestName.trim(),
+      message: message.trim(),
+      attendance: attendance || 'hadir',
+    }).returning()
+    return newWish
+  })
+
+  if (!response) return NextResponse.json({ error: 'Guest not found' }, { status: 404 })
+  return NextResponse.json(response)
 }

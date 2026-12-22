@@ -121,7 +121,7 @@ export function TemplateD({
           <EventsSectionB data={data} gallery={galleryPhotos} />
           <GallerySection data={data} gallery={galleryPhotos} />
           <VideoSection url={data.settings?.video_url} />
-          <WishesSection slug={slug} data={data} gallery={galleryPhotos} />
+          <WishesSection slug={slug} guestCode={guestCode} guestName={guestName} data={data} gallery={galleryPhotos} />
           <GiftSection data={data} gallery={galleryPhotos} />
           <ClosingSection data={data} gallery={galleryPhotos} />
         </main>

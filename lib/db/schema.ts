@@ -126,7 +126,7 @@ export const guests = pgTable('guests', {
   address: text('address'),
   invitationCode: text('invitation_code'),
   totalInvitation: integer('total_invitation').default(1),
-  isAttended: integer('is_attended').default(0),
+  isAttended: integer('is_attended'),
   attendedTotal: integer('attended_total').default(0),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),

@@ -154,7 +154,9 @@ export function TemplateAWrapper({
       message: w.message,
       createdAt: w.createdAt
     })),
-    weddingSlug: slug
+    weddingSlug: slug,
+    guestCode,
+    guestName,
   }
 
   const giftProps = {

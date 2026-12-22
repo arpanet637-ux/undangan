@@ -13,6 +13,7 @@ interface WishesSectionProps {
   wishes: Wish[];
   guestName?: string;
   weddingSlug?: string | null;
+  guestCode?: string;
 }
 
 function formatRelativeTime(dateStr: string): string {
@@ -28,17 +29,18 @@ function formatRelativeTime(dateStr: string): string {
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 
-export function WishesSection({ wishes: initialWishes, guestName, weddingSlug }: WishesSectionProps) {
+export function WishesSection({ wishes: initialWishes, guestName, guestCode, weddingSlug }: WishesSectionProps) {
   const [wishes, setWishes] = useState(initialWishes);
   const [name, setName] = useState(guestName || '');
   const [message, setMessage] = useState('');
+  const [attendance, setAttendance] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { ref: sectionRef, isVisible } = useScrollAnimation({ threshold: 0.1 });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
+    if (!name.trim() || !message.trim() || !attendance) return;
     
     setIsSubmitting(true);
     setError(null);
@@ -51,7 +53,9 @@ export function WishesSection({ wishes: initialWishes, guestName, weddingSlug }:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           guestName: name.trim(),
-          message: message.trim()
+          message: message.trim(),
+          attendance,
+          guestCode,
         })
       });
 
@@ -122,12 +126,24 @@ export function WishesSection({ wishes: initialWishes, guestName, weddingSlug }:
                   required
                 />
               </div>
+              <select
+                value={attendance}
+                onChange={(event) => setAttendance(event.target.value)}
+                required
+                aria-label="Konfirmasi kehadiran"
+                className="w-full px-0 py-3 bg-transparent border-b border-charcoal/20 text-charcoal focus:border-sage focus:outline-none font-body"
+              >
+                <option value="">Pilih konfirmasi kehadiran</option>
+                <option value="hadir">Hadir</option>
+                <option value="tidak_hadir">Tidak hadir</option>
+                <option value="ragu">Masih ragu</option>
+              </select>
               {error && (
                 <p className="text-red-500 text-sm font-body">{error}</p>
               )}
               <button
                 type="submit"
-                disabled={!name.trim() || !message.trim() || isSubmitting}
+                disabled={!name.trim() || !message.trim() || !attendance || isSubmitting}
                 className="w-full mt-4 px-8 py-4 bg-gray-500 text-white text-xs font-body tracking-[0.15em] uppercase hover:bg-gray-600 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-md"
               >
                 {isSubmitting ? (

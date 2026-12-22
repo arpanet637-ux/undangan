@@ -106,7 +106,7 @@ export function TemplateC({
           <TemplateCScrollFade><TemplateCEvents events={data.events} /></TemplateCScrollFade>
           <TemplateCScrollFade><GallerySection data={data} gallery={galleryPhotos} /></TemplateCScrollFade>
           <TemplateCScrollFade><VideoSection url={data.settings?.video_url} /></TemplateCScrollFade>
-          <TemplateCScrollFade><TemplateCWishes slug={slug} wishes={data.wishes} /></TemplateCScrollFade>
+          <TemplateCScrollFade><TemplateCWishes slug={slug} guestCode={guestCode} guestName={guestName} wishes={data.wishes} /></TemplateCScrollFade>
           <TemplateCScrollFade><GiftSection data={data} gallery={galleryPhotos} occasionLabel="Hadiah Metatah" /></TemplateCScrollFade>
           <TemplateCScrollFade><TemplateCClosing participants={participants} settings={data.settings} /></TemplateCScrollFade>
         </main>
